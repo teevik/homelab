@@ -97,7 +97,7 @@ fn ahead(d: SignedDuration) -> String {
 }
 
 fn clock(t: Timestamp, tz: &TimeZone) -> String {
-    t.to_zoned(tz.clone()).strftime("%H:%M").to_string()
+    t.to_zoned_datetime(tz.clone()).strftime("%H:%M").to_string()
 }
 
 fn status_word(s: Status) -> (&'static str, u8, u8) {
@@ -724,7 +724,7 @@ fn header(c: &mut Canvas, v: &View) {
     if c.w() >= FULL_MIN.0 {
         c.put(x + 2, 0, "host health", META, BAR);
     }
-    let zoned = v.now.to_zoned(v.tz.clone());
+    let zoned = v.now.to_zoned_datetime(v.tz.clone());
     let when = format!("{}  {} ", zoned.strftime("%a %-d %b"), zoned.strftime("%H:%M"));
     let right = c.right(c.w(), 0, &when, TEXT, BAR);
     if let Some(label) = v.label {
