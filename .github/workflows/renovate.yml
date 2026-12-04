@@ -6,6 +6,17 @@ on:
     - cron: "0 6 * * 1"
   # Allow manual trigger
   workflow_dispatch:
+  # main requires up-to-date branches, so each merge leaves the other PRs
+  # behind. Rerun after every merge to rebase them; otherwise automerged
+  # updates would land one per weekly run.
+  push:
+    branches:
+      - main
+
+# One run at a time; a newer pending run replaces an older pending one.
+concurrency:
+  group: renovate
+  cancel-in-progress: false
 
 jobs:
   renovate:

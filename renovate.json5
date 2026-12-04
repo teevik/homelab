@@ -24,6 +24,12 @@
   "prHourlyLimit": 0,
   "rebaseWhen": "behind-base-branch",
 
+  // Automerge (rules at the end) hands the merge to GitHub auto-merge, which
+  // waits for the required check. main requires up-to-date branches, so the
+  // Renovate workflow also runs on every push to main to rebase the PRs that
+  // merge just left behind.
+  "platformAutomerge": true,
+
   // Renovate owns its branches: any extra commits (regenerate bot, "Update
   // branch" merges, manual edits) get rebased away or recreated.
   "gitIgnoredAuthors": ["*"],
@@ -136,6 +142,52 @@
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "groupName": "all non-major dependencies",
       "groupSlug": "all-non-major"
+    },
+
+    // Automerge: updates that CI fully verifies and that revert cleanly merge
+    // themselves through GitHub auto-merge once "Homelab validation" passes.
+    // Stale manifests or chart hashes fail that check, so nothing merges
+    // before nixidy-regenerate.yml has pushed its commit. Docker images stay
+    // manual: the grouped PR carries app upgrades that migrate data (Immich,
+    // Paperless) and cannot be rolled back.
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true
+    },
+    {
+      // The Nix checks build health-dashboard, so an API break fails CI.
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "matchDatasources": ["helm"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    // Opt-outs come last so they override the rules above.
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      // Every 0.x chart update is labeled for review above.
+      "matchDatasources": ["helm"],
+      "matchCurrentVersion": "/^0\\./",
+      "automerge": false
+    },
+    {
+      // A 0.x minor bump is a SemVer major (e.g. jiff 0.2 -> 0.3).
+      "matchManagers": ["cargo"],
+      "matchCurrentVersion": "/^0\\./",
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    },
+    {
+      // Longhorn refuses downgrades once upgraded, even across patches.
+      "matchPackageNames": ["longhorn"],
+      "automerge": false
     }
   ]
 }
