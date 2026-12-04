@@ -28,7 +28,7 @@ spec:
               value: /tmp
             - name: TZ
               value: Europe/Oslo
-          image: registry.tail84b6c.ts.net/changedetection:0.71.1-a3419c64
+          image: registry.tail84b6c.ts.net/changedetection:0.71.1-094e1c1b
           name: changedetection
           ports:
             - containerPort: 5000
