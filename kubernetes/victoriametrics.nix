@@ -382,6 +382,49 @@ in
           }
         ];
       })
+      # Written by t3code-provider-auth.service (modules/nixos/t3code.nix).
+      (builtins.toJSON {
+        apiVersion = "operator.victoriametrics.com/v1beta1";
+        kind = "VMRule";
+        metadata = {
+          name = "t3code-provider-auth";
+          namespace = "victoria-metrics";
+        };
+        spec.groups = [
+          {
+            name = "t3code-provider-auth";
+            rules = [
+              {
+                alert = "T3CodeProviderLoggedOut";
+                record = "";
+                expr = "t3code_provider_authenticated == 0";
+                for = "10m";
+                labels.severity = "warning";
+                annotations.summary = "T3 Code on homelab: {{ $labels.provider }} is logged out";
+                annotations.description = "Log in over SSH (`claude auth login` or `codex login`), then use Refresh provider status in T3's Settings > Providers for homelab.";
+              }
+              {
+                alert = "T3CodeProviderLoginExpiring";
+                record = "";
+                expr = "t3code_provider_login_expires_seconds - time() < 3 * 86400";
+                for = "10m";
+                labels.severity = "warning";
+                annotations.summary = "T3 Code on homelab: {{ $labels.provider }} login expires in {{ $value | humanizeDuration }}";
+                annotations.description = "Log in again over SSH before it lapses (`claude auth login`).";
+              }
+              {
+                alert = "T3CodeProviderCheckStale";
+                record = "";
+                expr = "time() - t3code_provider_auth_checked_seconds > 1800 or absent(t3code_provider_auth_checked_seconds)";
+                for = "10m";
+                labels.severity = "warning";
+                annotations.summary = "T3 Code login check stopped reporting";
+                annotations.description = "Inspect t3code-provider-auth.service on homelab.";
+              }
+            ];
+          }
+        ];
+      })
     ];
 
     # Custom homelab overview dashboard

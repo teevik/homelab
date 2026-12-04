@@ -31,6 +31,15 @@ it, so give a desktop app a fresh token instead of one already clicked.
 Agent CLIs keep their credentials in `~/.claude`, `~/.codex` and so on. Log in
 once from a T3 terminal on the homelab, or over SSH with the same binaries.
 
+T3 shows a lapsed login only inside a thread on this host, so
+`t3code-provider-auth.service` checks `claude auth status` and
+`codex login status` every five minutes and writes the result to
+node-exporter's textfile directory. Alerts reach ntfy like the rest:
+`T3CodeProviderLoggedOut`, `T3CodeProviderLoginExpiring` (Claude's login has a
+fixed expiry; this fires three days ahead) and `T3CodeProviderCheckStale`.
+T3 caches provider status, so after logging in use Refresh provider status in
+its Settings > Providers.
+
 ## GitHub access
 
 `githubTokenSecret` names a SOPS secret, here `t3code_github_token`: a
