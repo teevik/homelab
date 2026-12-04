@@ -8,6 +8,54 @@
 let
   cfg = config.homelab.t3code;
   user = config.users.users.${cfg.user};
+
+  # node-exporter's textfile collector reads this one directory; see
+  # kubernetes/victoriametrics.nix. Its alert rules notify through ntfy.
+  metricsDirectory = "/var/lib/homelab-display-metrics";
+  metricsFile = "t3code-providers.prom";
+
+  # Asks the agent CLIs the server runs whether they are logged in. T3 only
+  # shows a lapsed login inside a thread on this host, so this alerts instead.
+  # Both CLIs exit 0 when logged in and 1 when not; a hang or crash also
+  # counts as logged out, since T3 could not start a session either.
+  checkProviderAuth = pkgs.writeShellApplication {
+    name = "t3code-check-provider-auth";
+    runtimeInputs = cfg.package.providerPackages ++ [
+      pkgs.coreutils
+      pkgs.jq
+    ];
+    text = ''
+      claude=0 codex=0
+      claude_status=$(timeout 60 claude auth status 2>/dev/null) && claude=1
+      timeout 60 codex login status >/dev/null 2>&1 && codex=1
+      claude_expires=$(jq -r '.loginExpiresAt // empty' <<<"$claude_status" 2>/dev/null || true)
+      if [ -n "$claude_expires" ]; then
+        claude_expires=$(date -d "$claude_expires" +%s 2>/dev/null || true)
+      fi
+
+      {
+        echo '# HELP t3code_provider_authenticated Whether the agent CLI reports a login (1) or not (0).'
+        echo '# TYPE t3code_provider_authenticated gauge'
+        echo "t3code_provider_authenticated{provider=\"claude\"} $claude"
+        echo "t3code_provider_authenticated{provider=\"codex\"} $codex"
+        if [ -n "$claude_expires" ]; then
+          echo '# HELP t3code_provider_login_expires_seconds When the agent CLI login expires.'
+          echo '# TYPE t3code_provider_login_expires_seconds gauge'
+          echo "t3code_provider_login_expires_seconds{provider=\"claude\"} $claude_expires"
+        fi
+        echo '# HELP t3code_provider_auth_checked_seconds When the logins were last checked.'
+        echo '# TYPE t3code_provider_auth_checked_seconds gauge'
+        echo "t3code_provider_auth_checked_seconds $(date +%s)"
+      } >"$RUNTIME_DIRECTORY/${metricsFile}"
+    '';
+  };
+
+  # Runs as root: the collector directory is root's. The temporary name does
+  # not end in .prom, so the collector never reads a half-written file.
+  publishProviderAuth = pkgs.writeShellScript "t3code-publish-provider-auth" ''
+    ${pkgs.coreutils}/bin/install -D -m 0644 "$RUNTIME_DIRECTORY/${metricsFile}" ${metricsDirectory}/.${metricsFile}.tmp
+    ${pkgs.coreutils}/bin/mv ${metricsDirectory}/.${metricsFile}.tmp ${metricsDirectory}/${metricsFile}
+  '';
 in
 {
   options.homelab.t3code = {
@@ -124,6 +172,21 @@ in
         KillMode = "mixed";
         Restart = "always";
         RestartSec = "5s";
+      };
+    };
+
+    # Feeds the T3CodeProvider* alerts in kubernetes/victoriametrics.nix.
+    systemd.services.t3code-provider-auth = {
+      description = "Check the T3 Code agent CLI logins";
+      startAt = "*:0/5";
+      environment.HOME = user.home;
+      serviceConfig = {
+        Type = "oneshot";
+        User = cfg.user;
+        Group = user.group;
+        RuntimeDirectory = "t3code-provider-auth";
+        ExecStart = lib.getExe checkProviderAuth;
+        ExecStartPost = "+${publishProviderAuth}";
       };
     };
   };
