@@ -31,7 +31,7 @@ in
             };
             containers.blackbox = {
               # renovate: datasource=docker depName=quay.io/prometheus/blackbox-exporter
-              image = "quay.io/prometheus/blackbox-exporter:v0.29.1@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13";
+              image = "quay.io/prometheus/blackbox-exporter:v0.30.0@sha256:d3ba6493692667093eba46635d7ab4ea31bc462825572990faac0bb824bdbd95";
               args = [ "--config.file=/config/blackbox.json" ];
               securityContext = security;
               ports.http.containerPort = 9115;
