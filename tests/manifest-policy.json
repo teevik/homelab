@@ -1,7 +1,6 @@
 {
   "persistentVolumes": {
     "amp/PersistentVolumeClaim/amp-data": { "storageClassName": "longhorn", "backup": true },
-    "changedetection/PersistentVolumeClaim/changedetection-data": { "storageClassName": "longhorn", "backup": true },
     "immich/PersistentVolumeClaim/immich-library": { "storageClassName": "longhorn", "backup": true },
     "immich/PersistentVolumeClaim/immich-postgresql-data": { "storageClassName": "longhorn", "backup": true },
     "kodekamp/PersistentVolumeClaim/kodekamp-db-data": { "storageClassName": "longhorn" },

@@ -42,13 +42,6 @@ let
 
     # docker config.json with the "ci" credential, mounted by the in-cluster
     # BuildKit PreSync Jobs (kubernetes/lib/build-job.nix) to push images.
-    changedetection-registry-push = {
-      namespace = "changedetection";
-      data = {
-        "config.json" = "registry_dockerconfig_json";
-      };
-    };
-
     kodekamp-registry-push = {
       namespace = "kodekamp";
       data = {

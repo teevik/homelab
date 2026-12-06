@@ -104,14 +104,6 @@
     app = "immich";
     order = 12;
   };
-  changedetection = {
-    name = "Changedetection";
-    url = "http://changedetection";
-    target = "http://changedetection-tailscale.changedetection.svc";
-    icon = "di:changedetection-io";
-    app = "changedetection";
-    order = 13;
-  };
   registry = {
     name = "Registry";
     url = "https://registry.tail84b6c.ts.net";
