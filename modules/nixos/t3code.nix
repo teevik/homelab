@@ -1,6 +1,6 @@
 {
   config,
-  inputs,
+  flake,
   lib,
   pkgs,
   ...
@@ -62,7 +62,7 @@ in
     enable = lib.mkEnableOption "the T3 Code server, published on the tailnet";
     package = lib.mkOption {
       type = lib.types.package;
-      default = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code;
+      default = flake.packages.${pkgs.stdenv.hostPlatform.system}.t3code;
       description = "T3 Code build; its wrapper puts the agent CLIs on PATH.";
     };
     user = lib.mkOption {

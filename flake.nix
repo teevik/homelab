@@ -23,8 +23,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # T3 Code server (modules/nixos/t3code.nix). Not following nixpkgs so
-    # builds come from numtide's binary cache.
+    # T3 Code server (packages/t3code.nix): its stable build, so updating this
+    # input updates T3 Code. Not following nixpkgs so builds come from
+    # numtide's binary cache.
     llm-agents.url = "github:numtide/llm-agents.nix";
 
     sops-nix = {

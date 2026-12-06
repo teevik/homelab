@@ -2,11 +2,9 @@
 
 `modules/nixos/t3code.nix` runs `t3 serve` as a NixOS service under `teevik`,
 so agents see the normal home directory, Nix daemon, git and the system
-profile. The default package comes from `llm-agents.nix`, whose wrapper adds
-Claude Code, Codex, Cursor Agent, Grok and OpenCode to the server's PATH.
-`just deploy` builds this host through
-[teevik/Config](https://github.com/teevik/Config), which replaces it with the
-desktop's T3 Code nightly, so the server and its agent CLIs match the desktop.
+profile. The default package, `packages/t3code.nix`, is the stable T3 Code
+build from `llm-agents.nix`, wrapped with Claude Code and Codex on the server's
+PATH.
 
 The server listens on `127.0.0.1:3773`. On start it publishes itself with
 Tailscale Serve at <https://homelab.tail84b6c.ts.net>, so it is tailnet-only and
@@ -51,7 +49,12 @@ the service.
 
 ## Updates
 
-Config's `flake.lock` pins T3 Code and the bundled agents: update Config, then
-run `just deploy` here or `just deploy-homelab` in Config. A deploy that
-changes the service restarts it, which ends every running agent session, so
-deploy when no agent is busy.
+The `llm-agents` input pins T3 Code and the bundled agents: run
+`nix flake update llm-agents`, then `just deploy`. A deploy that changes the
+service restarts it, which ends every running agent session, so deploy when no
+agent is busy.
+
+For now `packages/t3code.nix` pins a 0.1.15 nightly over the stable build,
+since the state in `~/.t3` was written by that nightly. Evaluation fails once
+`llm-agents` ships 0.1.15; delete the pin then. Config keeps its own copy for
+the desktop.
