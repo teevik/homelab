@@ -95,7 +95,6 @@
           ./kubernetes/twitchdropsminer.nix
           ./kubernetes/amd-device-plugin.nix
           ./kubernetes/ntfy.nix
-          ./kubernetes/changedetection.nix
           ./kubernetes/registry.nix
           ./kubernetes/reclip.nix
           { _module.args.kodekampSrc = inputs.kodekamp; }

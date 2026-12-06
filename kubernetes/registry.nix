@@ -78,7 +78,7 @@ let
 in
 {
   # Self-hosted OCI registry (zot) for images this cluster builds itself
-  # (changedetection + CloakBrowser, KodeKamp). In-cluster BuildKit Jobs
+  # (AMP, KodeKamp, Reclip). In-cluster BuildKit Jobs
   # (kubernetes/lib/build-job.nix) push as "ci" over the cluster network; the
   # node pulls anonymously over the tailnet. Tags are derived from the build
   # sources, so nothing here needs to be reachable by Renovate.
