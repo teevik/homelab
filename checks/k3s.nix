@@ -76,6 +76,10 @@ pkgs.testers.runNixOSTest {
               type = lib.types.str;
               default = "/etc/homelab-test/${name}";
             };
+            options.restartUnits = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+            };
           }
         )
       );

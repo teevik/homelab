@@ -125,7 +125,7 @@ let
         "webhook.github.secret" = "argocd_github_webhook_secret";
       };
       literals = {
-        "admin.passwordMtime" = "2026-08-25T00:00:00Z";
+        "admin.passwordMtime" = "2026-12-06T12:00:00Z";
       };
       labels = {
         "app.kubernetes.io/part-of" = "argocd";
@@ -228,7 +228,18 @@ in
     sops.secrets = {
       k3s_token = { };
     }
-    // lib.listToAttrs (map (key: lib.nameValuePair key { }) allSopsKeys);
+    // lib.listToAttrs (
+      map (
+        key:
+        lib.nameValuePair key {
+          # A deploy that changes this value re-creates every Kubernetes Secret
+          # built from it. Pods still read a Secret only when they start.
+          restartUnits = lib.mapAttrsToList (name: _: "${name}-k8s-secret.service") (
+            lib.filterAttrs (_: secret: lib.elem key (lib.attrValues secret.data)) k8sSecrets
+          );
+        }
+      ) allSopsKeys
+    );
 
     # Generate systemd oneshot services for each K8s secret
     systemd.services = lib.listToAttrs (lib.mapAttrsToList mkSecretService k8sSecrets);

@@ -57,9 +57,18 @@ let
 in
 {
   sops.secrets.nix_cache_signing_key = { };
+  # Key rotation in progress (2026-12-06): Harmonia signs with the retired
+  # homelab-cache-1 key as well, so machines still on an older Config keep
+  # substituting. Once desktop and zenbook trust homelab-cache-2, remove
+  # nix_cache_signing_key_old, cache-old.pub and its uses below, then clear
+  # ncps's cached narinfos (docs/private-nix-cache.md).
+  sops.secrets.nix_cache_signing_key_old = { };
   services.harmonia.cache = {
     enable = true;
-    signKeyPaths = [ config.sops.secrets.nix_cache_signing_key.path ];
+    signKeyPaths = [
+      config.sops.secrets.nix_cache_signing_key.path
+      config.sops.secrets.nix_cache_signing_key_old.path
+    ];
     settings = {
       bind = "127.0.0.1:5000";
       priority = 20;
@@ -87,10 +96,17 @@ in
   # The existing tailnet-only proxy preserves original signatures. Evicting
   # its compressed copy simply fetches the retained closure from Harmonia.
   services.ncps.cache.upstream.urls = lib.mkBefore [ "http://127.0.0.1:5000" ];
-  services.ncps.cache.upstream.publicKeys = [ (publicKey "cache") ];
+  services.ncps.cache.upstream.publicKeys = [
+    (publicKey "cache")
+    (publicKey "cache-old")
+  ];
+  # ci-old and upload-old stay accepted only until CI runs that started with
+  # the previous GitHub secrets have finished.
   nix.settings.trusted-public-keys = [
     (publicKey "ci")
+    (publicKey "ci-old")
     (publicKey "cache")
+    (publicKey "cache-old")
   ];
 
   users.groups.nix-cache = { };
@@ -100,7 +116,10 @@ in
     home = "/var/lib/nix-cache";
     createHome = true;
     shell = pkgs.bash;
-    openssh.authorizedKeys.keys = [ "restrict ${publicKey "upload"}" ];
+    openssh.authorizedKeys.keys = [
+      "restrict ${publicKey "upload"}"
+      "restrict ${publicKey "upload-old"}"
+    ];
   };
   # This account is deliberately NOT a trusted Nix user. Uploaded paths must
   # carry CI's signature, and the SSH key cannot invoke an arbitrary shell.
