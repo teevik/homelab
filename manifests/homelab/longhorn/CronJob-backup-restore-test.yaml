@@ -13,7 +13,7 @@ spec:
       template:
         metadata:
           annotations:
-            checksum/script: 1ed24567ba1c1f41072d0f7db72de8789f5ce57e95375877518512de53ff0e69
+            checksum/script: 7fd408630507ffa249f3744e7f4c517f158d87c424b3f7ff87c78625a02fb684
         spec:
           containers:
             - command:

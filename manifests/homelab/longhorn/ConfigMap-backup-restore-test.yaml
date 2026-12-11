@@ -63,7 +63,8 @@ data:
       url=$(jq -r .status.url <<<"$backup")
       size=$(jq -r .status.volumeSize <<<"$backup")
       created=$(jq -r .status.backupCreatedAt <<<"$backup")
-      age_hours=$((($(date +%s) - $(date -d "$created" +%s)) / 3600))
+      # jq parses the timestamp: the image's busybox `date` cannot.
+      age_hours=$((($(date +%s) - $(jq -r '.status.backupCreatedAt | fromdateiso8601' <<<"$backup")) / 3600))
       log "newest backup: $(jq -r .metadata.name <<<"$backup") from $created (${age_hours}h old, $(jq -r .status.size <<<"$backup") bytes stored)"
       if [ "$age_hours" -gt "$MAX_BACKUP_AGE_HOURS" ]; then
         log "FAIL: the newest backup is older than ${MAX_BACKUP_AGE_HOURS}h"
