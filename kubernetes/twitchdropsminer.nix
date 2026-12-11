@@ -46,6 +46,30 @@ in
                 DARK_MODE.value = "1";
                 TZ.value = "Europe/Oslo";
               };
+              # After a fatal error the app keeps its web UI up and waits for
+              # "user interaction" instead of exiting, so the pod stays Ready
+              # while doing nothing. It appends to the persistent console.log
+              # and stops writing once terminated, leaving a fixed three-line
+              # banner ("Application Terminated." / "Close the window..." /
+              # "Attention: ..."). Restart if that banner ends the log and was
+              # written since this container started (lock.file is created at
+              # startup, so a banner left over from a previous run doesn't
+              # count). "Attention" alone also precedes login prompts, so only
+              # "Application Terminated." in that position is matched.
+              livenessProbe = {
+                exec.command = [
+                  "sh"
+                  "-c"
+                  ''
+                    log=/TwitchDropsMiner/config/console.log
+                    ! { [ "$log" -nt /TwitchDropsMiner/lock.file ] && tail -n 3 "$log" | head -n 1 | grep -q "Application Terminated"; }
+                  ''
+                ];
+                initialDelaySeconds = 60;
+                periodSeconds = 60;
+                timeoutSeconds = 5;
+                failureThreshold = 2;
+              };
               securityContext = {
                 runAsNonRoot = true;
                 runAsUser = 568;

@@ -22,6 +22,18 @@ spec:
             - name: TZ
               value: Europe/Oslo
           image: docker.io/dungfu/twitch-drops-miner:latest@sha256:a4c1f98e3678d1ae07817d042ba884f8d3ac240ca70964db9c0576953f0742f0
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - |
+                  log=/TwitchDropsMiner/config/console.log
+                  ! { [ "$log" -nt /TwitchDropsMiner/lock.file ] && tail -n 3 "$log" | head -n 1 | grep -q "Application Terminated"; }
+            failureThreshold: 2
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            timeoutSeconds: 5
           name: twitchdropsminer
           ports:
             - containerPort: 5800
