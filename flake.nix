@@ -88,6 +88,7 @@
           ./kubernetes/kodekamp.nix
           ./kubernetes/cloudflare-tunnel.nix
           ./kubernetes/victoriametrics.nix
+          ./kubernetes/alertmanager-discord.nix
           ./kubernetes/health-probes.nix
           ./kubernetes/nix-cache.nix
           ./kubernetes/paperless-ngx.nix

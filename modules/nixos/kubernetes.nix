@@ -114,8 +114,8 @@ let
       };
     };
 
-    # Discord webhook URLs for the Alertmanager receivers
-    # (kubernetes/victoriametrics.nix); the keys are the receiver names.
+    # Discord webhook URLs for the alert forwarder
+    # (kubernetes/alertmanager-discord.nix); the keys are the channel names.
     alertmanager-discord = {
       namespace = "victoria-metrics";
       data = {

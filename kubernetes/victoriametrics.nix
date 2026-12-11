@@ -1,20 +1,13 @@
 { charts, ... }:
 let
-  # Webhook URLs come from the sops-provisioned alertmanager-discord secret
-  # (modules/nixos/kubernetes.nix), mounted by the operator under this path,
-  # so they stay out of the generated manifests.
+  # Alerts go through the forwarder in kubernetes/alertmanager-discord.nix,
+  # which holds the Discord webhook URLs and keeps one embed per alert group.
   discordReceiver = name: {
     name = "discord-${name}";
-    discord_configs = [
+    webhook_configs = [
       {
-        webhook_url_file = "/etc/vm/secrets/alertmanager-discord/${name}";
+        url = "http://alertmanager-discord:8000/hook/${name}";
         send_resolved = true;
-        # One line per alert instead of Alertmanager's default label dump.
-        title = ''{{ if eq .Status "resolved" }}Resolved: {{ end }}{{ .CommonLabels.alertname }}'';
-        message = ''
-          {{ range .Alerts }}**{{ .Annotations.summary }}**
-          {{ with .Annotations.description }}{{ . }}
-          {{ end }}{{ end }}'';
       }
     ];
   };
@@ -263,9 +256,6 @@ in
           userKey = "admin-user";
           passwordKey = "admin-password";
         };
-
-        # Mount the Discord webhook URLs for the receivers below.
-        alertmanager.spec.secrets = [ "alertmanager-discord" ];
 
         # Route alerts to two Discord channels instead of the chart's default
         # blackhole receiver: critical alerts to one meant to notify, the rest

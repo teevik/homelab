@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alertmanager-discord
+  namespace: victoria-metrics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alertmanager-discord
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        checksum/forwarder: b43c1924abf810c521caca2ca2bb29bc28fa784807cd0572feda8aa1e899df37
+      labels:
+        app: alertmanager-discord
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - command:
+            - python
+            - /app/forwarder.py
+          image: docker.io/library/python:3.14.11-alpine@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          name: forwarder
+          ports:
+            - containerPort: 8000
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /app
+              name: app
+              readOnly: true
+            - mountPath: /secrets
+              name: webhooks
+              readOnly: true
+            - mountPath: /state
+              name: state
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      volumes:
+        - configMap:
+            name: alertmanager-discord
+          name: app
+        - name: state
+          persistentVolumeClaim:
+            claimName: alertmanager-discord-state
+        - name: webhooks
+          secret:
+            secretName: alertmanager-discord
