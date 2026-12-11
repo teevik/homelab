@@ -114,6 +114,16 @@ let
       };
     };
 
+    # Discord webhook URLs for the Alertmanager receivers
+    # (kubernetes/victoriametrics.nix); the keys are the receiver names.
+    alertmanager-discord = {
+      namespace = "victoria-metrics";
+      data = {
+        critical = "discord_alerts_critical_webhook_url";
+        low = "discord_alerts_low_webhook_url";
+      };
+    };
+
     # Argo CD reads admin credentials, session signing key, and webhook secret
     # from this secret. The chart's own secret is disabled (createSecret=false)
     # so none of these values end up in the generated manifests.

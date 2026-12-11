@@ -18,6 +18,8 @@ spec:
   port: "9093"
   replicaCount: 1
   routePrefix: /
+  secrets:
+    - alertmanager-discord
   selectAllByDefault: true
   templates:
     - key: monzo.tmpl

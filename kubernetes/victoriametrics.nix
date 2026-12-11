@@ -1,24 +1,23 @@
 { charts, ... }:
 let
-  # The forwarder appends every alert label to X-Tags, and ntfy rejects
-  # oversized tags (40058); one rejected alert fails the whole webhook, so
-  # Alertmanager re-sends the batch forever. Custom headers are set last,
-  # so this X-Tags template replaces the label tags with a status emoji.
-  alertmanagerNtfyConfig = ''
-    ntfy:
-      baseurl: http://ntfy.ntfy.svc.cluster.local
-      notification:
-        topic: alerts
-        priority: |
-          status == "firing" ? "high" : "default"
-        templates:
-          title: |
-            {{ if eq .Status "resolved" }}Resolved: {{ end }}{{ index .Annotations "summary" }}
-          description: |
-            {{ index .Annotations "description" }}
-          headers:
-            X-Tags: '{{ if eq .Status "resolved" }}white_check_mark{{ else }}rotating_light{{ end }}'
-  '';
+  # Webhook URLs come from the sops-provisioned alertmanager-discord secret
+  # (modules/nixos/kubernetes.nix), mounted by the operator under this path,
+  # so they stay out of the generated manifests.
+  discordReceiver = name: {
+    name = "discord-${name}";
+    discord_configs = [
+      {
+        webhook_url_file = "/etc/vm/secrets/alertmanager-discord/${name}";
+        send_resolved = true;
+        # One line per alert instead of Alertmanager's default label dump.
+        title = ''{{ if eq .Status "resolved" }}Resolved: {{ end }}{{ .CommonLabels.alertname }}'';
+        message = ''
+          {{ range .Alerts }}**{{ .Annotations.summary }}**
+          {{ with .Annotations.description }}{{ . }}
+          {{ end }}{{ end }}'';
+      }
+    ];
+  };
 in
 {
   applications.victoria-metrics = {
@@ -221,7 +220,7 @@ in
         };
 
         # Let Grafana-managed alert rules (if any are ever created) flow through
-        # the same Alertmanager -> ntfy path instead of Grafana's built-in one.
+        # the same Alertmanager -> Discord path instead of Grafana's built-in one.
         defaultDatasources.alertmanager.datasources = [
           {
             name = "Alertmanager";
@@ -263,88 +262,39 @@ in
           passwordKey = "admin-password";
         };
 
-        # Route alerts to ntfy (via the alertmanager-ntfy forwarder below)
-        # instead of the chart's default blackhole receiver. Silenced:
+        # Mount the Discord webhook URLs for the receivers below.
+        alertmanager.spec.secrets = [ "alertmanager-discord" ];
+
+        # Route alerts to two Discord channels instead of the chart's default
+        # blackhole receiver: critical alerts to one meant to notify, the rest
+        # to one meant to be muted and browsed. Silenced:
         #   - Watchdog: always-firing heartbeat
         #   - InfoInhibitor: kube-prometheus's info-severity inhibitor, always firing
         alertmanager.config = {
           route = {
-            receiver = "ntfy";
+            receiver = "discord-low";
             # One group per alert name, so a failing notification only
             # retries its own group instead of every active alert.
             group_by = [ "alertname" ];
+            # Remind once a day about an alert that is still firing.
+            repeat_interval = "24h";
             routes = [
               {
                 matchers = [ ''alertname=~"Watchdog|InfoInhibitor"'' ];
                 receiver = "blackhole";
               }
+              {
+                matchers = [ ''severity="critical"'' ];
+                receiver = "discord-critical";
+              }
             ];
           };
           receivers = [
-            {
-              name = "ntfy";
-              webhook_configs = [
-                {
-                  url = "http://alertmanager-ntfy:8000/hook";
-                  send_resolved = true;
-                }
-              ];
-            }
+            (discordReceiver "critical")
+            (discordReceiver "low")
             { name = "blackhole"; }
           ];
         };
-      };
-    };
-
-    # Forwards Alertmanager webhook payloads to ntfy as readable notifications
-    resources.configMaps.alertmanager-ntfy.data."config.yml" = alertmanagerNtfyConfig;
-
-    resources.deployments.alertmanager-ntfy.spec = {
-      replicas = 1;
-      selector.matchLabels.app = "alertmanager-ntfy";
-      template = {
-        metadata = {
-          labels.app = "alertmanager-ntfy";
-          # The forwarder only reads its config at startup
-          annotations."checksum/config" = builtins.hashString "sha256" alertmanagerNtfyConfig;
-        };
-        spec = {
-          automountServiceAccountToken = false;
-          containers.alertmanager-ntfy = {
-            # renovate: datasource=docker depName=ghcr.io/alexbakker/alertmanager-ntfy
-            image = "ghcr.io/alexbakker/alertmanager-ntfy:1.2.1@sha256:2a862f23c8fb67f777824979487c06a417b2f9bbbc2eb45a974a1fb45b9bbff3";
-            args = [
-              "--configs"
-              "/etc/alertmanager-ntfy/config.yml"
-            ];
-            ports.http.containerPort = 8000;
-            volumeMounts."/etc/alertmanager-ntfy".name = "config";
-            securityContext = {
-              runAsUser = 1000;
-              runAsGroup = 1000;
-              runAsNonRoot = true;
-              allowPrivilegeEscalation = false;
-              capabilities.drop = [ "ALL" ];
-              seccompProfile.type = "RuntimeDefault";
-            };
-            resources = {
-              requests = {
-                cpu = "10m";
-                memory = "32Mi";
-              };
-              limits.memory = "128Mi";
-            };
-          };
-          volumes.config.configMap.name = "alertmanager-ntfy";
-        };
-      };
-    };
-
-    resources.services.alertmanager-ntfy.spec = {
-      selector.app = "alertmanager-ntfy";
-      ports.http = {
-        port = 8000;
-        targetPort = 8000;
       };
     };
 

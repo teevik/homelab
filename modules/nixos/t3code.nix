@@ -10,7 +10,7 @@ let
   user = config.users.users.${cfg.user};
 
   # node-exporter's textfile collector reads this one directory; see
-  # kubernetes/victoriametrics.nix. Its alert rules notify through ntfy.
+  # kubernetes/victoriametrics.nix. Its alert rules notify through Discord.
   metricsDirectory = "/var/lib/homelab-display-metrics";
   metricsFile = "t3code-providers.prom";
 
