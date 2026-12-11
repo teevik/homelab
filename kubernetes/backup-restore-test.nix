@@ -53,6 +53,8 @@ in
         verbs = [
           "get"
           "list"
+          # `kubectl delete --wait` watches the object go away
+          "watch"
           "create"
           "patch"
           "delete"
@@ -75,6 +77,7 @@ in
         verbs = [
           "get"
           "list"
+          "watch"
           "create"
           "patch"
           "delete"
@@ -109,6 +112,7 @@ in
         verbs = [
           "get"
           "list"
+          "watch"
           "create"
           "patch"
           "delete"

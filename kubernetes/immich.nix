@@ -138,7 +138,8 @@
         spec = {
           storageClassName = "longhorn";
           accessModes = [ "ReadWriteOnce" ];
-          resources.requests.storage = "50Gi";
+          # Grown from 50Gi at 86% full (December 2026); Longhorn expands online.
+          resources.requests.storage = "100Gi";
         };
       };
 

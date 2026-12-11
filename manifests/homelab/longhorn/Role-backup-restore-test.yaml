@@ -11,6 +11,7 @@ rules:
     verbs:
       - get
       - list
+      - watch
       - create
       - patch
       - delete
@@ -29,6 +30,7 @@ rules:
     verbs:
       - get
       - list
+      - watch
       - create
       - patch
       - delete
