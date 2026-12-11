@@ -145,6 +145,12 @@ exporter so its environment reloads. `amp_up=0` indicates AMP/API authentication
 failure; an unavailable scrape is a separate exporter/network problem. Sleeping
 or intentionally stopped games are displayed as such, not treated as failures.
 
+The `AmpGameServerFailed` alert (critical, notifying Discord channel) fires when
+an instance stays in AMP's Failed state (`amp_instance_app_state == 100`) for
+5 minutes. AMP enters it after five failed starts and then stops retrying.
+Manually stopped (0), stopping (40) or sleeping games do not alert. The rule
+depends on the exporter: if `amp_up` is 0 or the scrape is down, it cannot fire.
+
 ## Backups and restoration
 
 The entire AMP PVC opts into the existing Longhorn jobs:

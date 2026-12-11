@@ -403,6 +403,30 @@ in
                   regex: ADS
                   action: drop
       ''
+      # AMP stops retrying after five failed starts and parks the instance
+      # in its Failed state (100). Stopped (0), sleeping and stopping games
+      # are deliberate and must not page.
+      ''
+        apiVersion: operator.victoriametrics.com/v1beta1
+        kind: VMRule
+        metadata:
+          name: amp-game-servers
+          namespace: amp
+        spec:
+          groups:
+            - name: amp-game-servers
+              rules:
+                - alert: AmpGameServerFailed
+                  # Match the CRD default so admission does not create Argo drift.
+                  record: ""
+                  expr: amp_instance_app_state{job="amp-exporter"} == 100
+                  for: 5m
+                  labels:
+                    severity: critical
+                  annotations:
+                    summary: "Game server {{ $labels.friendly_name }} is down: AMP gave up starting it"
+                    description: "AMP instance {{ $labels.instance_name }} is in its Failed state and will not retry on its own. Check the instance logs in AMP (AMP_Logs and the game's own logs), fix the cause, then start it again."
+      ''
     ];
   };
 }
