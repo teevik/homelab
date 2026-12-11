@@ -12,6 +12,13 @@ messages:
     reminder, replaces the embed with a fresh one so it notifies again and
     sits at the bottom of the channel.
 
+A firing embed ends with a link to the hand-off page on the node
+(modules/nixos/alert-handoff.nix), which starts an agent on the alert.
+
+POST /hook/heartbeat is the dead-man switch: Alertmanager delivers its
+always-firing Watchdog alert there every few minutes and each delivery
+pings an outside monitor, which raises the alarm when the pings stop.
+
 Standard library only: it runs from a ConfigMap on a stock Python image.
 """
 
@@ -22,6 +29,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -30,6 +38,9 @@ from pathlib import Path
 SECRETS_DIR = Path(os.environ.get("WEBHOOK_URL_DIR", "/secrets"))
 STATE_FILE = Path(os.environ.get("STATE_FILE", "/state/state.json"))
 PORT = int(os.environ.get("PORT", "8000"))
+# Page that starts an agent on an alert; empty leaves the link out.
+HANDOFF_URL = os.environ.get("HANDOFF_URL", "")
+USER_AGENT = "alertmanager-discord-forwarder (homelab, 1)"
 
 COLORS = {"critical": 0xE5484D, "warning": 0xF5A623, "resolved": 0x30A46C}
 DEFAULT_FIRING_COLOR = 0xF5A623
@@ -112,6 +123,9 @@ def render(incident):
             description += f"\n\n…and {len(lines) - index} more"
             break
         description += ("\n\n" if description else "") + line
+    if HANDOFF_URL and not resolved:
+        query = urllib.parse.urlencode({"name": incident["alertname"]})
+        description += f"\n\n[Hand to agent]({HANDOFF_URL}?{query})"
 
     severity = incident.get("severity") or "none"
     if resolved:
@@ -147,7 +161,7 @@ class Discord:
             request = urllib.request.Request(url, data=data, method=method)
             request.add_header("Content-Type", "application/json")
             # Discord rejects urllib's default User-Agent.
-            request.add_header("User-Agent", "alertmanager-discord-forwarder (homelab, 1)")
+            request.add_header("User-Agent", USER_AGENT)
             try:
                 with urllib.request.urlopen(request, timeout=10) as response:
                     body = response.read()
@@ -183,6 +197,13 @@ class Discord:
         status, _ = self._request("DELETE", f"{self.url}/messages/{message_id}")
         if status not in (204, 404):
             log(f"could not delete superseded message {message_id}: HTTP {status}")
+
+
+def ping(url):
+    """Tell the outside monitor that alerts still get this far."""
+    request = urllib.request.Request(url.strip(), headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=10) as response:
+        response.read()
 
 
 def load_state():
@@ -305,6 +326,16 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
         except ValueError:
             self._reply(400, "invalid JSON\n")
+            return
+        if channel == "heartbeat":
+            try:
+                ping(url)
+            except Exception as error:  # noqa: BLE001 - Alertmanager retries
+                # The exception text can hold the ping URL, which is a secret.
+                log(f"heartbeat: ping failed ({type(error).__name__})")
+                self._reply(502, "ping failed\n")
+                return
+            self._reply(200, "ok\n")
             return
         # A non-2xx answer makes Alertmanager retry the notification.
         try:

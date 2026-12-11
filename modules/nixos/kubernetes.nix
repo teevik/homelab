@@ -107,11 +107,13 @@ let
 
     # Discord webhook URLs for the alert forwarder
     # (kubernetes/alertmanager-discord.nix); the keys are the channel names.
+    # heartbeat is the healthchecks.io ping URL of the dead-man switch.
     alertmanager-discord = {
       namespace = "victoria-metrics";
       data = {
         critical = "discord_alerts_critical_webhook_url";
         low = "discord_alerts_low_webhook_url";
+        heartbeat = "healthchecks_ping_url";
       };
     };
 

@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/forwarder: b43c1924abf810c521caca2ca2bb29bc28fa784807cd0572feda8aa1e899df37
+        checksum/forwarder: 19a2842d44fb04f078db08783d3b6b998d0674d3c01b31e5efa7e14d9cc2f8b4
       labels:
         app: alertmanager-discord
     spec:
@@ -22,6 +22,9 @@ spec:
         - command:
             - python
             - /app/forwarder.py
+          env:
+            - name: HANDOFF_URL
+              value: http://homelab.tail84b6c.ts.net:3780/alert
           image: docker.io/library/python:3.14.11-alpine@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624
           livenessProbe:
             httpGet:

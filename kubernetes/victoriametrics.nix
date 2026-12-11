@@ -259,9 +259,13 @@ in
 
         # Route alerts to two Discord channels instead of the chart's default
         # blackhole receiver: critical alerts to one meant to notify, the rest
-        # to one meant to be muted and browsed. Silenced:
-        #   - Watchdog: always-firing heartbeat
-        #   - InfoInhibitor: kube-prometheus's info-severity inhibitor, always firing
+        # to one meant to be muted and browsed. Two always-firing alerts never
+        # reach a channel:
+        #   - Watchdog is the dead-man switch. Every few minutes it goes to
+        #     the forwarder, which pings healthchecks.io; when the node, the
+        #     network or any part of the alert path dies the pings stop and
+        #     healthchecks.io notifies Discord from outside.
+        #   - InfoInhibitor: kube-prometheus's info-severity inhibitor.
         alertmanager.config = {
           route = {
             receiver = "discord-low";
@@ -272,7 +276,15 @@ in
             repeat_interval = "24h";
             routes = [
               {
-                matchers = [ ''alertname=~"Watchdog|InfoInhibitor"'' ];
+                matchers = [ ''alertname="Watchdog"'' ];
+                receiver = "heartbeat";
+                group_wait = "0s";
+                group_interval = "1m";
+                # The healthchecks.io check expects a ping every 10 minutes.
+                repeat_interval = "5m";
+              }
+              {
+                matchers = [ ''alertname="InfoInhibitor"'' ];
                 receiver = "blackhole";
               }
               {
@@ -284,6 +296,15 @@ in
           receivers = [
             (discordReceiver "critical")
             (discordReceiver "low")
+            {
+              name = "heartbeat";
+              webhook_configs = [
+                {
+                  url = "http://alertmanager-discord:8000/hook/heartbeat";
+                  send_resolved = false;
+                }
+              ];
+            }
             { name = "blackhole"; }
           ];
         };

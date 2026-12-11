@@ -1,0 +1,65 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-restore-test
+  namespace: longhorn-system
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 21600
+      backoffLimit: 0
+      template:
+        metadata:
+          annotations:
+            checksum/script: 1ed24567ba1c1f41072d0f7db72de8789f5ce57e95375877518512de53ff0e69
+        spec:
+          containers:
+            - command:
+                - bash
+                - /app/restore-test.sh
+              env:
+                - name: CHECK_IMAGE
+                  value: docker.io/alpine/k8s:1.35.0@sha256:18bc02c1e0df04451f4f9194eb7b7341c1165da5495459b52f85f72fb9545032
+                - name: HOME
+                  value: /tmp
+                - name: TARGETS_FILE
+                  value: /app/targets.json
+              image: docker.io/alpine/k8s:1.35.0@sha256:18bc02c1e0df04451f4f9194eb7b7341c1165da5495459b52f85f72fb9545032
+              name: restore-test
+              resources:
+                limits:
+                  memory: 256Mi
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - mountPath: /app
+                  name: app
+                  readOnly: true
+                - mountPath: /tmp
+                  name: tmp
+          restartPolicy: Never
+          securityContext:
+            runAsGroup: 65534
+            runAsNonRoot: true
+            runAsUser: 65534
+          serviceAccountName: backup-restore-test
+          volumes:
+            - configMap:
+                name: backup-restore-test
+              name: app
+            - emptyDir: {}
+              name: tmp
+      ttlSecondsAfterFinished: 604800
+  schedule: 0 4 1 * *
+  successfulJobsHistoryLimit: 1

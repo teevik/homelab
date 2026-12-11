@@ -1,0 +1,150 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: stuck-work
+  namespace: victoria-metrics
+spec:
+  groups:
+    - name: stuck-work
+      rules:
+        - alert: LonghornBackupOverdue
+          annotations:
+            description: The daily-backup job copies the opted-in volumes to S3 at 02:00 UTC. Look at its last Job in longhorn-system and at the Backup page of the Longhorn UI.
+            summary: No Longhorn backup run has succeeded for {{ $value | humanizeDuration }}
+          expr: time() - kube_cronjob_status_last_successful_time{namespace="longhorn-system", cronjob="daily-backup"} > 36 * 3600
+          for: 30m
+          labels:
+            severity: warning
+          record: ""
+        - alert: BackupRestoreTestOverdue
+          annotations:
+            description: The monthly backup-restore-test job restores the newest backups into scratch volumes. Read the log of its last Job in longhorn-system; until it passes, the backups are unproven.
+            summary: No backup has been restored successfully for {{ $value | humanizeDuration }}
+          expr: time() - kube_cronjob_status_last_successful_time{namespace="longhorn-system", cronjob="backup-restore-test"} > 40 * 86400
+          for: 1h
+          labels:
+            severity: warning
+          record: ""
+        - alert: ImmichQueueStuck
+          annotations:
+            description: A job is probably hung. Open Administration > Jobs in Immich; restarting the immich-server pod clears a stuck worker.
+            summary: Immich's {{ $labels.queue }} queue has been busy for 12 hours without a pause
+          expr: label_replace(min_over_time({__name__=~"immich_queues_.+_active"}[12h]) keep_metric_names, "queue", "$1", "__name__", "immich_queues_(.+)_active") > 0
+          for: 30m
+          labels:
+            severity: warning
+          record: ""
+    - interval: 15m
+      name: silent-apps
+      rules:
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in amp has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="amp"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: amp
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in argocd has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="argocd"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: argocd
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in immich has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="immich"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: immich
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in kodekamp has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="kodekamp"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: kodekamp
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in kube-system has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="kube-system"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: kube-system
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in longhorn-system has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="longhorn-system"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: longhorn-system
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in reclip has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="reclip"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: reclip
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in registry has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="registry"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: registry
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in tailscale has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="tailscale"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: tailscale
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in twitchdropsminer has logged for 24h
+          expr: _time:24h {kubernetes.pod_namespace="twitchdropsminer"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: twitchdropsminer
+            severity: warning
+          record: ""
+        - alert: AppSilent
+          annotations:
+            description: Its pods normally log steadily, so they may be running but stuck. Check what they are doing; if the app is only quiet, widen its window in kubernetes/stuck-alerts.nix.
+            summary: Nothing in victoria-metrics has logged for 6h
+          expr: _time:6h {kubernetes.pod_namespace="victoria-metrics"} | stats count() as logs | filter logs:=0
+          for: 30m
+          labels:
+            namespace: victoria-metrics
+            severity: warning
+          record: ""
+      type: vlogs

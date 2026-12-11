@@ -1,0 +1,13 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: smartctl
+  namespace: victoria-metrics
+spec:
+  jobName: smartctl
+  targetEndpoints:
+    - interval: 60s
+      path: /metrics
+      scrapeTimeout: 30s
+      targets:
+        - 192.168.1.225:9633

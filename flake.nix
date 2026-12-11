@@ -89,6 +89,10 @@
           ./kubernetes/cloudflare-tunnel.nix
           ./kubernetes/victoriametrics.nix
           ./kubernetes/alertmanager-discord.nix
+          ./kubernetes/disk-health.nix
+          ./kubernetes/stuck-alerts.nix
+          ./kubernetes/backup-restore-test.nix
+          ./kubernetes/weekly-digest.nix
           ./kubernetes/health-probes.nix
           ./kubernetes/nix-cache.nix
           ./kubernetes/amp.nix

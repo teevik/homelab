@@ -19,6 +19,7 @@
     flake.nixosModules.nix-cache
     flake.nixosModules.health-dashboard
     flake.nixosModules.t3code
+    flake.nixosModules.alert-handoff
   ];
 
   # Disk configuration
@@ -195,6 +196,16 @@
     enable = true;
     # Fine-grained, teevik/Config only: contents and pull requests read/write.
     githubTokenSecret = "t3code_github_token";
+  };
+
+  # The "Hand to agent" link on Discord alert embeds.
+  homelab.alertHandoff.enable = true;
+
+  # NVMe health for the DiskHealth* alerts (kubernetes/disk-health.nix). The
+  # port is closed to the LAN; vmagent reaches it over the trusted CNI bridge.
+  services.prometheus.exporters.smartctl = {
+    enable = true;
+    devices = [ "/dev/nvme0n1" ];
   };
 
   environment.systemPackages = [ pkgs.git-lfs-transfer ];

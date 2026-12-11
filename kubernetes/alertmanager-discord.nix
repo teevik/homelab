@@ -44,6 +44,9 @@ in
               "/app/forwarder.py"
             ];
             ports.http.containerPort = 8000;
+            # Tailnet-only page on the node that starts an agent on an alert
+            # (modules/nixos/alert-handoff.nix).
+            env.HANDOFF_URL.value = "http://homelab.tail84b6c.ts.net:3780/alert";
             volumeMounts = {
               "/app" = {
                 name = "app";

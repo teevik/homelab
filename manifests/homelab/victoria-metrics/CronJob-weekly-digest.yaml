@@ -1,0 +1,66 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: weekly-digest
+  namespace: victoria-metrics
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          annotations:
+            checksum/script: ba8575fe87ff79c8f95cb7f00cc8841c072ef931ad1c325434ded8e38059c688
+        spec:
+          containers:
+            - command:
+                - python
+                - /app/digest.py
+              env:
+                - name: GITHUB_REPO
+                  value: teevik/homelab
+              image: docker.io/library/python:3.14.11-alpine@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624
+              name: digest
+              resources:
+                limits:
+                  memory: 128Mi
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - mountPath: /app
+                  name: app
+                  readOnly: true
+                - mountPath: /secrets
+                  name: webhook
+                  readOnly: true
+          restartPolicy: Never
+          securityContext:
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          serviceAccountName: weekly-digest
+          volumes:
+            - configMap:
+                name: weekly-digest
+              name: app
+            - name: webhook
+              secret:
+                items:
+                  - key: low
+                    path: low
+                secretName: alertmanager-discord
+      ttlSecondsAfterFinished: 259200
+  schedule: 0 18 * * 0
+  successfulJobsHistoryLimit: 1
+  timeZone: Europe/Oslo
