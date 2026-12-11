@@ -3077,7 +3077,7 @@ data:
           },
           "gridPos": {
             "h": 8,
-            "w": 8,
+            "w": 12,
             "x": 0,
             "y": 101
           },
@@ -3139,8 +3139,8 @@ data:
           },
           "gridPos": {
             "h": 8,
-            "w": 8,
-            "x": 8,
+            "w": 12,
+            "x": 12,
             "y": 101
           },
           "targets": [
@@ -3184,104 +3184,6 @@ data:
           }
         },
         {
-          "id": 41,
-          "type": "timeseries",
-          "title": "ntfy requests/min by status",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 8,
-            "x": 16,
-            "y": 101
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "legendFormat": "{{http_code}}",
-              "expr": "sum by (http_code) (rate(ntfy_http_requests_total[$__rate_interval])) * 60"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "reqpm",
-              "decimals": 1,
-              "min": 0,
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 2,
-                "fillOpacity": 0,
-                "showPoints": "never",
-                "spanNulls": true,
-                "axisSoftMin": 0
-              }
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/^2/"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "green"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/^4/"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "yellow"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/^5/"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "red"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "legend": {
-              "showLegend": true,
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          }
-        },
-        {
           "id": 42,
           "type": "timeseries",
           "title": "Tailscale throughput per proxy",
@@ -3292,7 +3194,7 @@ data:
           },
           "gridPos": {
             "h": 8,
-            "w": 8,
+            "w": 12,
             "x": 0,
             "y": 109
           },
@@ -3345,8 +3247,8 @@ data:
           },
           "gridPos": {
             "h": 8,
-            "w": 8,
-            "x": 8,
+            "w": 12,
+            "x": 12,
             "y": 109
           },
           "targets": [
@@ -3390,104 +3292,6 @@ data:
               "mode": "multi",
               "sort": "desc"
             }
-          }
-        },
-        {
-          "id": 44,
-          "type": "stat",
-          "title": "ntfy",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 8,
-            "x": 16,
-            "y": 109
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "instant": true,
-              "legendFormat": "Published (24h)",
-              "expr": "sum(increase(ntfy_messages_published_success[24h])) or vector(0)"
-            },
-            {
-              "refId": "B",
-              "instant": true,
-              "legendFormat": "Publish failures (24h)",
-              "expr": "sum(increase(ntfy_messages_published_failure[24h])) or vector(0)"
-            },
-            {
-              "refId": "C",
-              "instant": true,
-              "legendFormat": "Subscribers",
-              "expr": "sum(ntfy_subscribers_total)"
-            },
-            {
-              "refId": "D",
-              "instant": true,
-              "legendFormat": "Topics",
-              "expr": "sum(ntfy_topics_total)"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "color": {
-                "mode": "fixed",
-                "fixedColor": "text"
-              }
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Publish failures (24h)"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "thresholds"
-                    }
-                  },
-                  {
-                    "id": "thresholds",
-                    "value": {
-                      "mode": "absolute",
-                      "steps": [
-                        {
-                          "color": "green",
-                          "value": null
-                        },
-                        {
-                          "color": "red",
-                          "value": 1
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "colorMode": "value",
-            "graphMode": "none",
-            "textMode": "value_and_name",
-            "justifyMode": "center",
-            "orientation": "auto",
-            "wideLayout": true
           }
         },
         {

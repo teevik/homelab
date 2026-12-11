@@ -14,7 +14,7 @@ databases keep the new ones.
 
 | Secrets | How |
 | --- | --- |
-| Database, Grafana, Paperless, Argo CD, Kodekamp JWT, registry, webhook | Generate new values, `just deploy`, `nix develop -c scripts/rotate-credentials.sh` |
+| Database, Grafana, Argo CD, Kodekamp JWT, registry, webhook | Generate new values, `just deploy`, `nix develop -c scripts/rotate-credentials.sh` |
 | Provider-issued (Tailscale, Cloudflare, GitHub, Hetzner, mail) | `scripts/rotate-provider-secrets.sh` in the Config repository |
 | k3s token, AMP accounts, Argo CD deploy key, Nix cache keys | By hand, below |
 | `amp_license_key` | Not rotatable |

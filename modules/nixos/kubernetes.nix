@@ -88,15 +88,6 @@ let
       };
     };
 
-    paperless-secrets = {
-      namespace = "paperless-ngx";
-      data = {
-        PAPERLESS_SECRET_KEY = "paperless_secret_key";
-        PAPERLESS_DBPASS = "paperless_db_password";
-        PAPERLESS_ADMIN_PASSWORD = "paperless_admin_password";
-      };
-    };
-
     immich-secrets = {
       namespace = "immich";
       data = {

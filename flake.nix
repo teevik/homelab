@@ -91,12 +91,9 @@
           ./kubernetes/alertmanager-discord.nix
           ./kubernetes/health-probes.nix
           ./kubernetes/nix-cache.nix
-          ./kubernetes/paperless-ngx.nix
-          ./kubernetes/bentopdf.nix
           ./kubernetes/amp.nix
           ./kubernetes/twitchdropsminer.nix
           ./kubernetes/amd-device-plugin.nix
-          ./kubernetes/ntfy.nix
           ./kubernetes/registry.nix
           ./kubernetes/reclip.nix
           { _module.args.kodekampSrc = inputs.kodekamp; }

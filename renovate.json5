@@ -148,8 +148,8 @@
     // themselves through GitHub auto-merge once "Homelab validation" passes.
     // Stale manifests or chart hashes fail that check, so nothing merges
     // before nixidy-regenerate.yml has pushed its commit. Docker images stay
-    // manual: the grouped PR carries app upgrades that migrate data (Immich,
-    // Paperless) and cannot be rolled back.
+    // manual: the grouped PR carries app upgrades that migrate data (Immich)
+    // and cannot be rolled back.
     {
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest"],

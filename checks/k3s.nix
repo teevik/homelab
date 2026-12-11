@@ -132,10 +132,10 @@ pkgs.testers.runNixOSTest {
     def verify_secrets():
         # Several of these units create the same namespace concurrently.
         for unit in ["amp-secrets", "amp-registry-push", "amp-ddns", "amp-exporter",
-                     "argocd-secret", "argocd-repo-creds", "paperless-secrets"]:
+                     "argocd-secret", "argocd-repo-creds", "immich-secrets"]:
             machine.wait_for_unit(unit + "-k8s-secret.service")
-        secret = json.loads(machine.succeed("kubectl -n paperless-ngx get secret paperless-secrets -o json"))
-        assert base64.b64decode(secret["data"]["PAPERLESS_DBPASS"]).decode() == "fixture-paperless_db_password"
+        secret = json.loads(machine.succeed("kubectl -n immich get secret immich-secrets -o json"))
+        assert base64.b64decode(secret["data"]["DB_PASSWORD"]).decode() == "fixture-immich_db_password"
         secret = json.loads(machine.succeed("kubectl -n argocd get secret argocd-repo-creds -o json"))
         assert secret["metadata"]["labels"]["argocd.argoproj.io/secret-type"] == "repository"
 
@@ -168,7 +168,7 @@ pkgs.testers.runNixOSTest {
         verify_network()
 
     with subtest("k3s restart recreates missing secrets and restores connectivity"):
-        machine.succeed("kubectl -n paperless-ngx delete secret paperless-secrets")
+        machine.succeed("kubectl -n immich delete secret immich-secrets")
         machine.succeed("systemctl restart k3s.service")
         verify_secrets()
         verify_network()

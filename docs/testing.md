@@ -97,7 +97,7 @@ JSON references because standalone schemas cannot represent their recursion.
 
 Application data migrations, Longhorn volume upgrades/restores, Immich's GPU,
 external Tailscale/Cloudflare behavior, and production backup recovery are not
-covered by the VM. The next useful test is Paperless's base-to-candidate upgrade
-with synthetic documents; see [the testing research](research/automated-homelab-testing.md).
+covered by the VM. The next useful test is an application's base-to-candidate
+upgrade with synthetic data; see [the testing research](research/automated-homelab-testing.md).
 Vulnerability scans and live availability checks also need separate fresh runs
 rather than reuse of cached Nix test results.

@@ -4,9 +4,6 @@
     "immich/PersistentVolumeClaim/immich-library": { "storageClassName": "longhorn", "backup": true },
     "immich/PersistentVolumeClaim/immich-postgresql-data": { "storageClassName": "longhorn", "backup": true },
     "kodekamp/PersistentVolumeClaim/kodekamp-db-data": { "storageClassName": "longhorn" },
-    "paperless-ngx/PersistentVolumeClaim/paperless-db-data": { "storageClassName": "longhorn", "backup": true },
-    "paperless-ngx/PersistentVolumeClaim/paperless-data": { "storageClassName": "longhorn", "backup": true },
-    "paperless-ngx/PersistentVolumeClaim/paperless-media": { "storageClassName": "longhorn", "backup": true },
     "registry/PersistentVolumeClaim/zot-data": { "storageClassName": "longhorn", "backup": true },
     "twitchdropsminer/PersistentVolumeClaim/twitchdropsminer-config": { "storageClassName": "longhorn", "backup": true },
     "victoria-metrics/PersistentVolumeClaim/vm-grafana": { "storageClassName": "longhorn" }

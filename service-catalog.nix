@@ -56,22 +56,6 @@
     app = "kodekamp";
     order = 6;
   };
-  paperless-ngx = {
-    name = "Paperless-ngx";
-    url = "http://paperless";
-    target = "http://paperless-tailscale.paperless-ngx.svc";
-    icon = "si:paperlessngx";
-    app = "paperless-ngx";
-    order = 7;
-  };
-  bentopdf = {
-    name = "BentoPDF";
-    url = "http://bentopdf";
-    target = "http://bentopdf.bentopdf.svc";
-    icon = "si:files";
-    app = "bentopdf";
-    order = 8;
-  };
   amp = {
     name = "AMP";
     url = "http://amp";
@@ -87,14 +71,6 @@
     icon = "si:twitch";
     app = "twitchdropsminer";
     order = 10;
-  };
-  ntfy = {
-    name = "ntfy";
-    url = "http://ntfy";
-    target = "http://ntfy.ntfy.svc";
-    icon = "si:ntfy";
-    app = "ntfy";
-    order = 11;
   };
   immich-share = {
     name = "Immich Share";
