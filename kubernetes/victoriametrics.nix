@@ -89,13 +89,15 @@ in
           };
         };
 
-        # Single-node VMSingle with Longhorn storage
+        # Single-node VMSingle with Longhorn storage. Data is dropped a whole
+        # month at a time, so up to four monthly partitions exist at once; at
+        # ~5.5Gi a month (late 2026) that outgrew the previous 20Gi volume.
         vmsingle.spec = {
           retentionPeriod = "3";
           storage = {
             storageClassName = "longhorn";
             accessModes = [ "ReadWriteOnce" ];
-            resources.requests.storage = "20Gi";
+            resources.requests.storage = "40Gi";
           };
         };
 

@@ -86,6 +86,11 @@
         # 8082 once telemetry is on.
         server = {
           controllers.main.containers.main.env.IMMICH_TELEMETRY_INCLUDE = "all";
+          # Immich binds to "::" by default and passes that host to the
+          # metrics exporter, which builds the invalid base URL
+          # "http://:::8081/" from it and answers every scrape with 400 (seen
+          # on v3.4.2). The pod is IPv4-only, so bind to the IPv4 wildcard.
+          controllers.main.containers.main.env.IMMICH_HOST = "0.0.0.0";
           service.main.ports = {
             metrics-api = {
               enabled = true;

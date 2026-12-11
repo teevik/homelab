@@ -41,6 +41,8 @@ spec:
                   name: immich-secrets
             - name: DB_USERNAME
               value: immich
+            - name: IMMICH_HOST
+              value: 0.0.0.0
             - name: IMMICH_MACHINE_LEARNING_URL
               value: http://immich-machine-learning:3003
             - name: IMMICH_TELEMETRY_INCLUDE
