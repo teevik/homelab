@@ -38,7 +38,7 @@ in
             containers.digest = {
               # Standard library only, like the alert forwarder.
               # renovate: datasource=docker depName=docker.io/library/python
-              image = "docker.io/library/python:3.14.11-alpine@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624";
+              image = "docker.io/library/python:3.15.3-alpine@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7";
               command = [
                 "python"
                 "/app/digest.py"
