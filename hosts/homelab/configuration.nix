@@ -208,7 +208,10 @@
     devices = [ "/dev/nvme0n1" ];
   };
 
-  environment.systemPackages = [ pkgs.git-lfs-transfer ];
+  environment.systemPackages = [
+    pkgs.git-lfs-transfer
+    pkgs.wakeonlan
+  ];
 
   # Enable GPU driver/firmware support (needed for ROCm in containers)
   hardware.graphics.enable = true;
