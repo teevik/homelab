@@ -27,11 +27,11 @@ in
       values = {
         # Pin VictoriaMetrics image version
         # renovate: datasource=docker depName=victoriametrics/victoria-metrics
-        vmsingle.spec.image.tag = "v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20";
+        vmsingle.spec.image.tag = "v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af";
         # renovate: datasource=docker depName=victoriametrics/vmagent
-        vmagent.spec.image.tag = "v1.157.0@sha256:cd0b125ac86821cbd6a020fc048908b2fc138d2ac121485c621a40ee63c93070";
+        vmagent.spec.image.tag = "v1.158.0@sha256:3eeb7e7607687d926a2d70379575e0e087715a61a1d779c5e808ab7ca87c69d3";
         # renovate: datasource=docker depName=victoriametrics/vmalert
-        vmalert.spec.image.tag = "v1.157.0@sha256:c550cfc345a1f3e130a3c78b3f5a910122448c66b3008d9a29eaa0559e9a23dd";
+        vmalert.spec.image.tag = "v1.158.0@sha256:1c6ba1e3f3e627f8220f5e694ee15882958c0369b14bf2affc0d5058479950f1";
 
         # k3s bundles controller-manager, scheduler, and etcd into the main
         # k3s process — there are no separate pods to scrape, so disable these
@@ -102,9 +102,9 @@ in
         # app.kubernetes.io/version label and a digest breaks the 63-char limit
         # (renovate.json5 disables pinDigests for this image accordingly).
         # renovate: datasource=docker depName=victoriametrics/victoria-logs
-        vlsingle.spec.image.tag = "v1.55.0";
+        vlsingle.spec.image.tag = "v1.56.0";
         # renovate: datasource=docker depName=victoriametrics/victoria-logs
-        vlagent.spec.image.tag = "v1.55.0";
+        vlagent.spec.image.tag = "v1.56.0";
 
         vlsingle.enabled = true;
         vlsingle.spec = {
@@ -131,7 +131,7 @@ in
         # so LogsQL rules reach vlsingle and PromQL rules reach vmsingle.
         # renovate: datasource=docker depName=victoriametrics/vmauth
         internal.vmauth.spec.image.tag =
-          "v1.157.0@sha256:f2691155bd12c39153ec26439e5d1b145f3bedc326d6b4c72965b06220f1c092";
+          "v1.158.0@sha256:40858d99ad669061db5ef48863f78d13e02edce45c53dcad0e4101ca8a7b3661";
 
         vlagent.enabled = true;
         vlagent.spec.resources = {
@@ -164,7 +164,7 @@ in
         # Pin the Grafana image like the VM images above; the chart's appVersion
         # is otherwise unpinned and invisible to Renovate.
         # renovate: datasource=docker depName=docker.io/grafana/grafana
-        grafana.image.tag = "13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101";
+        grafana.image.tag = "13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2";
 
         grafana.resources = {
           requests = {
