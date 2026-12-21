@@ -22,7 +22,7 @@ spec:
         - env:
             - name: TZ
               value: Europe/Oslo
-          image: registry.tail84b6c.ts.net/amp:v30-e260d1b1
+          image: registry.tail84b6c.ts.net/amp:v31-8f146570
           livenessProbe:
             exec:
               command:
