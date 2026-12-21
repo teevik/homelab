@@ -4,7 +4,7 @@ let
 
   # kubectl, jq and bash for the job; the checker pod only needs its shell.
   # renovate: datasource=docker depName=docker.io/alpine/k8s
-  image = "docker.io/alpine/k8s:1.35.0@sha256:18bc02c1e0df04451f4f9194eb7b7341c1165da5495459b52f85f72fb9545032";
+  image = "docker.io/alpine/k8s:1.38.0@sha256:458c9a0c7d1d2b41405b932f03a55d0564b303d29ef65b6e7fbfdd0c989b47a9";
 
   # The data that cannot be recreated. Each backup must contain `paths`
   # (relative to the volume root) and at least `minFiles` files.

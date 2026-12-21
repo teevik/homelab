@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/instance: vm
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: victoria-metrics-k8s-stack
-    app.kubernetes.io/version: v1.157.0
+    app.kubernetes.io/version: v1.159.0
     helm.sh/chart: victoria-metrics-k8s-stack-0.99.1
   name: vm-victoria-metrics-k8s-stack
   namespace: victoria-metrics
@@ -14,7 +14,7 @@ spec:
   extraArgs:
     vmalert.proxyURL: http://vmalert-vm-victoria-metrics-k8s-stack.victoria-metrics.svc.cluster.local.:8080
   image:
-    tag: v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20
+    tag: v1.159.0@sha256:96d3d5b7f49e031b9fab57f4972ac792486fa0efa562bcc3b3113dffb6e1ea14
   port: "8428"
   replicaCount: 1
   retentionPeriod: "3"
