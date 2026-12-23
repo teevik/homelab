@@ -29,7 +29,20 @@ spec:
                 - -c
                 - |
                   log=/TwitchDropsMiner/config/console.log
-                  ! { [ "$log" -nt /TwitchDropsMiner/lock.file ] && tail -n 3 "$log" | head -n 1 | grep -q "Application Terminated"; }
+                  base=/tmp/liveness-log-offset
+                  [ -f "$log" ] || exit 0
+                  if [ "$log" -nt /TwitchDropsMiner/lock.file ] && tail -n 3 "$log" | head -n 1 | grep -q "Application Terminated"; then
+                    exit 1
+                  fi
+                  lines=$(wc -l < "$log")
+                  if [ ! -f "$base" ] || [ "$lines" -lt "$(cat "$base")" ]; then
+                    echo "$lines" > "$base" || exit 0
+                  fi
+                  tail -n +"$(( $(cat "$base") + 1 ))" "$log" | awk '
+                    /Exception in _watch_loop task/ { bad = 1 }
+                    /Watching:|Claimed drop:|goes ONLINE/ { bad = 0 }
+                    END { exit bad }
+                  '
             failureThreshold: 2
             initialDelaySeconds: 60
             periodSeconds: 60

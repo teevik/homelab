@@ -56,13 +56,36 @@ in
               # startup, so a banner left over from a previous run doesn't
               # count). "Attention" alone also precedes login prompts, so only
               # "Application Terminated." in that position is matched.
+              #
+              # The watch loop can also die (e.g. uvloop "File descriptor N is
+              # used by transport", from leaked sockets) without the app
+              # terminating: the process stays up, logs connect retries for a
+              # while, then goes silent and never mines again. So also restart
+              # if, since this container started, "Exception in _watch_loop
+              # task" was logged with no progress line after it. console.log
+              # persists across restarts and its timestamps carry no date, so
+              # the first probe records the current line count in /tmp (fresh
+              # per container) and later probes only read lines past it.
               livenessProbe = {
                 exec.command = [
                   "sh"
                   "-c"
                   ''
                     log=/TwitchDropsMiner/config/console.log
-                    ! { [ "$log" -nt /TwitchDropsMiner/lock.file ] && tail -n 3 "$log" | head -n 1 | grep -q "Application Terminated"; }
+                    base=/tmp/liveness-log-offset
+                    [ -f "$log" ] || exit 0
+                    if [ "$log" -nt /TwitchDropsMiner/lock.file ] && tail -n 3 "$log" | head -n 1 | grep -q "Application Terminated"; then
+                      exit 1
+                    fi
+                    lines=$(wc -l < "$log")
+                    if [ ! -f "$base" ] || [ "$lines" -lt "$(cat "$base")" ]; then
+                      echo "$lines" > "$base" || exit 0
+                    fi
+                    tail -n +"$(( $(cat "$base") + 1 ))" "$log" | awk '
+                      /Exception in _watch_loop task/ { bad = 1 }
+                      /Watching:|Claimed drop:|goes ONLINE/ { bad = 0 }
+                      END { exit bad }
+                    '
                   ''
                 ];
                 initialDelaySeconds = 60;
