@@ -34,6 +34,14 @@ spec:
                   if [ "$log" -nt /TwitchDropsMiner/lock.file ] && tail -n 3 "$log" | head -n 1 | grep -q "Application Terminated"; then
                     exit 1
                   fi
+                  last=$log
+                  [ "$log" -nt /TwitchDropsMiner/lock.file ] || last=/TwitchDropsMiner/lock.file
+                  if [ "$last" = "$log" ] && tail -n 1 "$log" | grep -q "No active campaigns" && [ -n "$(find "$log" -mmin +180)" ]; then
+                    exit 1
+                  fi
+                  if [ -n "$(find "$last" -mmin +720)" ]; then
+                    exit 1
+                  fi
                   lines=$(wc -l < "$log")
                   if [ ! -f "$base" ] || [ "$lines" -lt "$(cat "$base")" ]; then
                     echo "$lines" > "$base" || exit 0

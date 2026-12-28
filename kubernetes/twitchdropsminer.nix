@@ -66,6 +66,16 @@ in
               # persists across restarts and its timestamps carry no date, so
               # the first probe records the current line count in /tmp (fresh
               # per container) and later probes only read lines past it.
+              #
+              # A request can also hang without any exception (2026-12-25: the
+              # hourly inventory reload left an unconnected socket and never
+              # finished), so restart when the log stops moving too. Idle, the
+              # app re-checks campaigns hourly and logs "No active campaigns"
+              # each time, so 3h past that line means a reload hung. Otherwise a
+              # healthy run has gone at most ~8h between lines (one long stream),
+              # so fail past 12h. Both use the newer of console.log and
+              # lock.file, so a stale log from before this container started
+              # (e.g. while it waits at a login prompt) doesn't count.
               livenessProbe = {
                 exec.command = [
                   "sh"
@@ -75,6 +85,14 @@ in
                     base=/tmp/liveness-log-offset
                     [ -f "$log" ] || exit 0
                     if [ "$log" -nt /TwitchDropsMiner/lock.file ] && tail -n 3 "$log" | head -n 1 | grep -q "Application Terminated"; then
+                      exit 1
+                    fi
+                    last=$log
+                    [ "$log" -nt /TwitchDropsMiner/lock.file ] || last=/TwitchDropsMiner/lock.file
+                    if [ "$last" = "$log" ] && tail -n 1 "$log" | grep -q "No active campaigns" && [ -n "$(find "$log" -mmin +180)" ]; then
+                      exit 1
+                    fi
+                    if [ -n "$(find "$last" -mmin +720)" ]; then
                       exit 1
                     fi
                     lines=$(wc -l < "$log")
