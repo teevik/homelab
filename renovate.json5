@@ -143,6 +143,20 @@
       "groupName": "all non-major dependencies",
       "groupSlug": "all-non-major"
     },
+    {
+      // checks/glance.nix requires the image to match nixpkgs' Glance, so a
+      // bump fails CI until nixos-unstable catches up. Keep it out of the
+      // grouped PR so it cannot hold back the other updates.
+      "matchPackageNames": ["glanceapp/glance"],
+      "groupName": "glance",
+      "groupSlug": "glance"
+    },
+    {
+      // kubectl supports one minor version of skew from the API server. k3s
+      // is on 1.36; raise this when it moves.
+      "matchPackageNames": ["docker.io/alpine/k8s"],
+      "allowedVersions": "/^1\\.3[5-7]\\./"
+    },
 
     // Automerge: updates that CI fully verifies and that revert cleanly merge
     // themselves through GitHub auto-merge once "Homelab validation" passes.
