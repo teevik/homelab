@@ -38,7 +38,7 @@ in
           containers.forwarder = {
             # Standard library only, so the stock image runs the script as is.
             # renovate: datasource=docker depName=docker.io/library/python
-            image = "docker.io/library/python:3.14.11-alpine@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624";
+            image = "docker.io/library/python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b";
             command = [
               "python"
               "/app/forwarder.py"
