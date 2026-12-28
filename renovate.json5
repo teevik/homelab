@@ -11,7 +11,17 @@
   // packages' Cargo.lock (buildRustPackage reads it directly, no hash to refresh).
   "enabledManagers": ["custom.regex", "github-actions", "nix", "dockerfile", "pip_requirements", "cargo"],
   "nix": {
-    "enabled": true
+    "enabled": true,
+    // The flake inputs follow branches, so there is no version to bump: this
+    // runs `nix flake update` and opens one PR for the whole lock file. The
+    // schedule must cover the weekly run in .github/workflows/renovate.yml.
+    // Merge by hand: it moves k3s, the kernel and T3 Code, and when nixpkgs
+    // changes Glance's version the image in kubernetes/glance.nix has to move
+    // in the same PR (checks/glance.nix).
+    "lockFileMaintenance": {
+      "enabled": true,
+      "schedule": ["* * * * 1"]
+    }
   },
 
   // Grouping strategy:
