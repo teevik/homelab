@@ -174,7 +174,7 @@ in
           };
           spec = {
             containers.glance = {
-              image = "glanceapp/glance:v0.8.8@sha256:4d7445bc7971836858ffddee5d7501f1efbabb6e694a45b1dde1a789bb1943bb";
+              image = "glanceapp/glance:v0.8.9@sha256:fc61df09f3fcd996df2a860687af6103556bcf88477c9b6a58b2754ef295a24a";
               ports.http.containerPort = 8080;
               volumeMounts."/app/assets/dashboard.css" = {
                 name = "config";
