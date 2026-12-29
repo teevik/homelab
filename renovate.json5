@@ -26,6 +26,7 @@
 
   // Grouping strategy:
   //   - Docker minor, patch, digest, and pin updates share one PR.
+  //   - Patches of images that keep no data get their own automerged PR.
   //   - Docker majors and every Helm chart get independent PRs.
   //   - Major updates and every update to a 0.x chart are labeled for review.
   //   - The Dependency Dashboard tracks every detected dependency and PR.
@@ -171,9 +172,9 @@
     // Automerge: updates that CI fully verifies and that revert cleanly merge
     // themselves through GitHub auto-merge once "Homelab validation" passes.
     // Stale manifests or chart hashes fail that check, so nothing merges
-    // before nixidy-regenerate.yml has pushed its commit. Docker images stay
-    // manual: the grouped PR carries app upgrades that migrate data (Immich)
-    // and cannot be rolled back.
+    // before nixidy-regenerate.yml has pushed its commit. Other Docker
+    // images stay manual: the grouped PR carries app upgrades that migrate data
+    // (Immich) and cannot be rolled back.
     {
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
@@ -188,6 +189,27 @@
     {
       "matchDatasources": ["helm"],
       "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
+      // Images that keep no data, so a bad update is undone by a revert. Only
+      // patches and rebuilds, split from the grouped PR so they need not wait
+      // for the app upgrades in it. CI does not run these images.
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "cloudflare/cloudflared",
+        "docker.io/alpine/k8s",
+        "docker.io/library/python",
+        "docker.io/moby/buildkit",
+        "favonia/cloudflare-ddns",
+        "ghcr.io/alangrainger/immich-public-proxy",
+        "ghcr.io/soynx/amp-cubecoders-exporter",
+        "nginxinc/nginx-unprivileged",
+        "quay.io/prometheus/blackbox-exporter"
+      ],
+      "matchUpdateTypes": ["patch", "digest", "pin", "pinDigest"],
+      "groupName": "stateless image patches",
+      "groupSlug": "stateless-image-patches",
       "automerge": true
     },
     // Opt-outs come last so they override the rules above.
