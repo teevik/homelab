@@ -160,6 +160,9 @@
       # PostgreSQL with VectorChord extension (required by Immich)
       deployments.immich-postgresql.spec = {
         replicas = 1;
+        # Never run two servers on one data directory: a rolling update starts
+        # the new pod first, and ReadWriteOnce allows both on the same node.
+        strategy.type = "Recreate";
         selector.matchLabels.app = "immich-postgresql";
         template = {
           metadata.labels.app = "immich-postgresql";
