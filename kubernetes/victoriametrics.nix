@@ -388,6 +388,49 @@ in
           }
         ];
       })
+      # Written by modules/nixos/auto-upgrade.nix; see docs/auto-upgrade.md.
+      (builtins.toJSON {
+        apiVersion = "operator.victoriametrics.com/v1beta1";
+        kind = "VMRule";
+        metadata = {
+          name = "host-upgrade";
+          namespace = "victoria-metrics";
+        };
+        spec.groups = [
+          {
+            name = "host-upgrade";
+            rules = [
+              {
+                alert = "HostUpgradeFailed";
+                record = "";
+                expr = "homelab_auto_upgrade_success == 0";
+                for = "5m";
+                labels.severity = "warning";
+                annotations.summary = "The nightly NixOS upgrade of homelab failed";
+                annotations.description = "Read `journalctl -u nixos-upgrade` on homelab.";
+              }
+              {
+                alert = "HostUpgradeStale";
+                record = "";
+                expr = "time() - homelab_auto_upgrade_finished_seconds > 1.5 * 86400 or absent(homelab_auto_upgrade_finished_seconds)";
+                for = "1d";
+                labels.severity = "warning";
+                annotations.summary = "homelab has stopped upgrading itself";
+                annotations.description = "Inspect nixos-upgrade.timer and nixos-upgrade.service on homelab.";
+              }
+              {
+                alert = "HostRebootPending";
+                record = "";
+                expr = "min_over_time(homelab_reboot_required[7d]) == 1";
+                for = "1h";
+                labels.severity = "warning";
+                annotations.summary = "homelab has waited a week for a reboot into its new kernel";
+                annotations.description = "Run `just reboot` when an outage is fine.";
+              }
+            ];
+          }
+        ];
+      })
     ];
 
     # Custom homelab overview dashboard

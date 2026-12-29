@@ -46,6 +46,9 @@ looks healthy:
 `smartctl_exporter` on the host: `DiskHealthFailing` and `DiskMediaErrors`
 are critical, `DiskSpareLow`, `DiskWearHigh` and `DiskHealthUnknown` warn.
 
+`HostUpgrade*` and `HostRebootPending` cover the nightly NixOS deploy; see
+[auto-upgrade.md](auto-upgrade.md).
+
 ## Backup restore test
 
 `kubernetes/backup-restore-test.nix` runs at 04:00 UTC on the 1st of each

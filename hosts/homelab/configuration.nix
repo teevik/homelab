@@ -20,6 +20,7 @@
     flake.nixosModules.health-dashboard
     flake.nixosModules.t3code
     flake.nixosModules.alert-handoff
+    flake.nixosModules.auto-upgrade
   ];
 
   # Disk configuration
