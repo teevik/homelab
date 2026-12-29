@@ -49,12 +49,8 @@ the service.
 
 ## Updates
 
-The `llm-agents` input pins T3 Code and the bundled agents: run
-`nix flake update llm-agents`, then `just deploy`. A deploy that changes the
+The `llm-agents` input pins T3 Code and the bundled agents. Renovate's weekly
+lock file PR moves it; to update sooner, run `nix flake update llm-agents`,
+then `just deploy`. A deploy that changes the
 service restarts it, which ends every running agent session, so deploy when no
 agent is busy.
-
-For now `packages/t3code.nix` pins a 0.1.15 nightly over the stable build,
-since the state in `~/.t3` was written by that nightly. Evaluation fails once
-`llm-agents` ships 0.1.15; delete the pin then. Config keeps its own copy for
-the desktop.
