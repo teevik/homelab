@@ -6,9 +6,8 @@ on:
     - cron: "0 6 * * 1"
   # Allow manual trigger
   workflow_dispatch:
-  # main requires up-to-date branches, so each merge leaves the other PRs
-  # behind. Rerun after every merge to rebase them; otherwise automerged
-  # updates would land one per weekly run.
+  # A merge can leave other PRs in conflict, often in manifests/. Rerun after
+  # every merge to rebase those instead of waiting for the weekly run.
   push:
     branches:
       - main

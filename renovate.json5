@@ -33,12 +33,13 @@
   "dependencyDashboard": true,
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
-  "rebaseWhen": "behind-base-branch",
+  // main does not require up-to-date branches, so a PR that is merely behind
+  // stays mergeable. Rebasing every PR on each merge would only rerun CI.
+  "rebaseWhen": "conflicted",
 
   // Automerge (rules at the end) hands the merge to GitHub auto-merge, which
-  // waits for the required check. main requires up-to-date branches, so the
-  // Renovate workflow also runs on every push to main to rebase the PRs that
-  // merge just left behind.
+  // waits for the required check. The Renovate workflow also runs on every
+  // push to main, to rebase the PRs that the merge left in conflict.
   "platformAutomerge": true,
 
   // Renovate owns its branches: any extra commits (regenerate bot, "Update
